@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports Analytics Lab — BSC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(0,0,0,.1);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.15);
+    }
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1f36 0%, #2d3a8c 50%, #1a1f36 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Floating sports emojis in bg */
+    .bg-emojis {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .bg-emoji {
+      position: absolute; font-size: 2.5rem; opacity: .07;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      from { transform: translateY(110vh) rotate(0deg); }
+      to   { transform: translateY(-20vh) rotate(360deg); }
+    }
+
+    /* Hero */
+    .hero { position: relative; z-index: 1; text-align: center; max-width: 700px; }
+    .hero-logo {
+      font-size: 3.5rem; margin-bottom: .5rem;
+      animation: bounce .6s ease infinite alternate;
+    }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: .75rem;
+    }
+    .hero h1 span { color: #fbbf24; }
+    .hero .tagline {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: rgba(255,255,255,.75);
+      margin-bottom: 2.5rem;
+      max-width: 520px;
+      margin-left: auto; margin-right: auto;
+    }
+
+    /* Track cards */
+    .tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; width: 100%; max-width: 680px; }
+    @media (max-width: 520px) { .tracks { grid-template-columns: 1fr; } }
+    .track-card {
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,.15);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none; color: inherit;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+      display: flex; flex-direction: column; align-items: center; gap: .75rem;
+    }
+    .track-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255,255,255,.5);
+      background: rgba(255,255,255,.14);
+      box-shadow: var(--shadow-lg);
+    }
+    .track-card:focus-visible { outline: 3px solid #fbbf24; }
+    .track-card .track-icon { font-size: 2.8rem; }
+    .track-card .track-grade {
+      font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+      background: rgba(255,255,255,.15); padding: .2rem .65rem;
+      border-radius: 999px; color: rgba(255,255,255,.85);
+    }
+    .track-card h2 { font-size: 1.3rem; }
+    .track-card p  { font-size: .88rem; color: rgba(255,255,255,.65); line-height: 1.45; }
+    .track-card .track-cta {
+      margin-top: .5rem; display: inline-flex; align-items: center; gap: .35rem;
+      font-weight: 800; font-size: .9rem;
+      padding: .5rem 1.25rem; border-radius: 999px;
+      background: rgba(255,255,255,.15); transition: background .2s ease;
+    }
+    .track-card:hover .track-cta { background: rgba(255,255,255,.25); }
+    .track-101-card { border-color: rgba(251,191,36,.35); }
+    .track-101-card:hover { border-color: #fbbf24; }
+    .track-101-card .track-cta { background: rgba(251,191,36,.2); color: #fbbf24; }
+    .track-201-card { border-color: rgba(129,140,248,.35); }
+    .track-201-card:hover { border-color: #818cf8; }
+    .track-201-card .track-cta { background: rgba(129,140,248,.2); color: #818cf8; }
+
+    /* What you'll do */
+    .steps-preview {
+      margin-top: 2.5rem; display: flex; align-items: center; gap: .5rem;
+      font-size: .85rem; color: rgba(255,255,255,.55);
+      flex-wrap: wrap; justify-content: center;
+    }
+    .step-dot {
+      display: inline-flex; align-items: center; gap: .3rem;
+      background: rgba(255,255,255,.08); border-radius: 999px;
+      padding: .25rem .65rem; font-weight: 700;
+    }
+    .step-arrow { opacity: .4; }
+
+    /* Footer */
+    footer {
+      position: relative; z-index: 1;
+      margin-top: 2.5rem; font-size: .78rem; color: rgba(255,255,255,.35); text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating background emojis -->
+  <div class="bg-emojis" aria-hidden="true">
+    <span class="bg-emoji" style="left:5%;  animation-duration:14s; animation-delay:0s">🏀</span>
+    <span class="bg-emoji" style="left:15%; animation-duration:18s; animation-delay:3s">🏈</span>
+    <span class="bg-emoji" style="left:28%; animation-duration:12s; animation-delay:6s">⚾</span>
+    <span class="bg-emoji" style="left:45%; animation-duration:20s; animation-delay:1s">📊</span>
+    <span class="bg-emoji" style="left:60%; animation-duration:15s; animation-delay:4s">🏀</span>
+    <span class="bg-emoji" style="left:72%; animation-duration:17s; animation-delay:2s">🏈</span>
+    <span class="bg-emoji" style="left:85%; animation-duration:13s; animation-delay:7s">⚾</span>
+    <span class="bg-emoji" style="left:92%; animation-duration:16s; animation-delay:5s">📈</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-logo">📊</div>
+    <h1>Sports <span>Analytics</span> Lab</h1>
+    <p class="tagline">
+      Real players. Real stats. <strong>You</strong> decide what makes a great athlete
+      — by inventing your own stat.
+    </p>
+
+    <div class="tracks">
+      <a href="track101/index.html" class="track-card track-101-card">
+        <div class="track-icon">🔍</div>
+        <div class="track-grade">Grades 5–6</div>
+        <h2>Stat Inventor</h2>
+        <p>Explore player data, build your own scoring formula using stars, and crown your champion.</p>
+        <div class="track-cta">Start Here →</div>
+      </a>
+
+      <a href="track201/index.html" class="track-card track-201-card">
+        <div class="track-icon">🧪</div>
+        <div class="track-grade">Grades 7–8</div>
+        <h2>Analytics Lab</h2>
+        <p>Dig into the full dataset, assign precise weights, build advanced charts, and write a scouting report.</p>
+        <div class="track-cta">Launch Lab →</div>
+      </a>
+    </div>
+
+    <div class="steps-preview">
+      <span class="step-dot">👀 Explore Data</span>
+      <span class="step-arrow">→</span>
+      <span class="step-dot">⚗️ Build Your Stat</span>
+      <span class="step-arrow">→</span>
+      <span class="step-dot">🏆 See the Leaderboard</span>
+      <span class="step-arrow">→</span>
+      <span class="step-dot">✍️ Write &amp; Share</span>
+    </div>
+  </div>
+
+  <footer>NBA · NFL · MLB &nbsp;|&nbsp; 2024–25 Season Data &nbsp;|&nbsp; BSC Sports Analytics</footer>
+
+</body>
+</html>

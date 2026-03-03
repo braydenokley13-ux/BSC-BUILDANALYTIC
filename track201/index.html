@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Lab — Sports Analytics Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>
+    /* Track 201 theme */
+    :root {
+      --track-primary:    #4f46e5;
+      --track-secondary:  #818cf8;
+      --track-badge-bg:   #eef2ff;
+      --track-badge-text: #4f46e5;
+    }
+    .page-header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); }
+    .track-back { color: rgba(255,255,255,.7); text-decoration: none; font-size:.88rem; font-weight:700; }
+    .track-back:hover { color: #fff; }
+
+    /* Panel nav */
+    .panel-nav {
+      display: flex; gap: 0;
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .panel-tab {
+      flex: 1; padding: .7rem .5rem; text-align: center;
+      font-size: .8rem; font-weight: 700; color: var(--color-muted);
+      cursor: pointer; border: none; background: transparent;
+      border-right: 1px solid var(--color-border);
+      transition: background .15s, color .15s;
+    }
+    .panel-tab:last-child { border-right: none; }
+    .panel-tab:hover:not(.active):not(.locked) { background: var(--color-bg); color: var(--color-text); }
+    .panel-tab.active { background: var(--track-primary); color: #fff; }
+    .panel-tab.locked { opacity: .4; cursor: not-allowed; }
+    .panel-tab-icon { display: block; font-size: 1.1rem; }
+    .panel-section { display: none; }
+    .panel-section.active { display: block; }
+
+    /* Weight bar (clickable) */
+    .weight-bar-track { cursor: pointer; }
+
+    /* Neg stat indicator */
+    .neg-indicator {
+      font-size: .7rem; font-weight: 800; color: var(--color-danger);
+      background: #fef2f2; padding: .1rem .4rem; border-radius: 4px;
+      margin-left: .3rem;
+    }
+
+    /* Chart area */
+    .chart-wrap-tall {
+      position: relative; height: 380px;
+      background: var(--color-bg); border-radius: 10px; padding: .5rem;
+    }
+
+    /* Vocab sidebar */
+    .vocab-sidebar { display: flex; flex-wrap: wrap; gap: .25rem; padding: .75rem; }
+
+    /* Report section */
+    .report-prompt { font-weight: 700; font-size: .92rem; margin-bottom: .3rem; }
+
+    /* Compare panel */
+    .formula-compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+    @media (max-width: 680px) { .formula-compare-grid { grid-template-columns: 1fr; } }
+
+    /* Search bar */
+    .search-bar {
+      padding: .5rem .85rem;
+      border: 1.5px solid var(--color-border); border-radius: var(--radius-sm);
+      font-family: inherit; font-size: .95rem;
+      width: 220px;
+      transition: border-color .15s;
+    }
+    .search-bar:focus { outline: none; border-color: var(--track-primary); }
+
+    /* Rank badge in spotlight */
+    .rank-pill {
+      display: inline-flex; align-items: center; gap: .25rem;
+      padding: .2rem .6rem; border-radius: 999px;
+      font-size: .78rem; font-weight: 800;
+    }
+    .rank-pill-1 { background: #fef3c7; color: #92400e; }
+    .rank-pill-other { background: var(--color-border); color: var(--color-muted); }
+  </style>
+</head>
+<body x-data="analyticsLab()" x-init="loadFromHash()">
+
+  <!-- ── Header ───────────────────────────────────────────────────────────── -->
+  <header class="page-header no-print">
+    <div class="container header-inner">
+      <div>
+        <h1>🧪 Analytics Lab</h1>
+        <p>Explore real data. Invent your own composite stat. Write like an analyst.</p>
+      </div>
+      <a href="../index.html" class="track-back">← Home</a>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:3rem">
+
+    <!-- ── Panel Navigation ──────────────────────────────────────────────── -->
+    <nav class="panel-nav no-print" aria-label="Activity panels">
+      <button class="panel-tab" :class="{ active: panel===1 }" @click="goToPanel(1)">
+        <span class="panel-tab-icon">🏅</span> Pick Sport
+      </button>
+      <button class="panel-tab" :class="{ active: panel===2, locked: unlockedPanel < 2 }" @click="goToPanel(2)" :disabled="unlockedPanel < 2">
+        <span class="panel-tab-icon">👀</span> Explore Data
+      </button>
+      <button class="panel-tab" :class="{ active: panel===3, locked: unlockedPanel < 3 }" @click="goToPanel(3)" :disabled="unlockedPanel < 3">
+        <span class="panel-tab-icon">⚗️</span> Build Stat
+      </button>
+      <button class="panel-tab" :class="{ active: panel===4, locked: unlockedPanel < 4 }" @click="goToPanel(4)" :disabled="unlockedPanel < 4">
+        <span class="panel-tab-icon">✍️</span> Report
+      </button>
+    </nav>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PANEL 1 — Pick Sport                                                 -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="panel-section" :class="{ active: panel===1 }">
+      <div class="card">
+        <h2 class="mb-1">Choose Your Sport</h2>
+        <p class="mb-3">Select the sport you want to analyze. You'll see real 2024–25 season stats.</p>
+        <div class="sport-picker">
+          <button class="sport-card" @click="pickSport('nba')">
+            <span class="emoji">🏀</span>
+            <h3>NBA Basketball</h3>
+            <p>PPG, Rebounds, Assists, FG%, 3P%</p>
+            <div style="margin-top:.5rem;font-size:.78rem;color:var(--color-muted)">12 players · 5 stats</div>
+          </button>
+          <button class="sport-card" @click="pickSport('nfl')">
+            <span class="emoji">🏈</span>
+            <h3>NFL Football</h3>
+            <p>TDs, INTs, Yards/G, Comp%, Rating</p>
+            <div style="margin-top:.5rem;font-size:.78rem;color:var(--color-muted)">10 players · 5 stats · 1 negative stat</div>
+          </button>
+          <button class="sport-card" @click="pickSport('mlb')">
+            <span class="emoji">⚾</span>
+            <h3>MLB Baseball</h3>
+            <p>HR, RBI, AVG, OBP, Strikeouts</p>
+            <div style="margin-top:.5rem;font-size:.78rem;color:var(--color-muted)">10 players · 5 stats · 1 negative stat</div>
+          </button>
+        </div>
+        <p class="mt-3 text-muted" style="font-size:.85rem">
+          💡 Negative stats (like INTs or Strikeouts) mean <em>lower is better</em>. The formula engine handles this automatically.
+        </p>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PANEL 2 — Explore Data                                               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="panel-section" :class="{ active: panel===2 }">
+      <div class="card">
+
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <div>
+            <h2 x-text="sport?.emoji + ' ' + sport?.name + ' — Full Stats'"></h2>
+            <p class="mt-1" x-text="sport?.season + ' · Click any player name to see a full breakdown'"></p>
+          </div>
+          <input
+            class="search-bar no-print"
+            type="search"
+            x-model="searchQuery"
+            placeholder="Search players..."
+            aria-label="Search players"
+          >
+        </div>
+
+        <div class="stats-table-wrap">
+          <table class="stats-table" role="grid">
+            <thead>
+              <tr>
+                <th @click="toggleSort('name')" :class="{ sorted: sortStat==='name' }">
+                  Player <span class="sort-arrow" x-text="sortArrow('name')"></span>
+                </th>
+                <template x-for="stat in stats201" :key="stat">
+                  <th @click="toggleSort(stat)" :class="{ sorted: sortStat===stat }">
+                    <span x-text="statShort(stat)"></span>
+                    <span x-show="sport.statMeta[stat].direction === -1" class="neg-indicator">↓</span>
+                    <span class="sort-arrow" x-text="sortArrow(stat)"></span>
+                  </th>
+                </template>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="player in filteredPlayers" :key="player.id">
+                <tr @click="openSpotlight(player)">
+                  <td class="player-name">
+                    <span x-text="player.name"></span>
+                    <div style="font-size:.75rem;color:var(--color-muted);font-weight:400" x-text="player.team"></div>
+                  </td>
+                  <template x-for="stat in stats201" :key="stat">
+                    <td class="stat-val" :class="{ leader: isLeader(player, stat) }">
+                      <span x-text="player[stat]"></span>
+                      <span class="stat-leader-badge" x-show="isLeader(player, stat)">★</span>
+                    </td>
+                  </template>
+                </tr>
+              </template>
+              <tr x-show="filteredPlayers.length === 0">
+                <td :colspan="stats201.length + 1" style="text-align:center;padding:1.5rem;color:var(--color-muted)">
+                  No players match your search.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="mt-2 text-muted" style="font-size:.82rem">
+          ★ = league leader in that stat &nbsp;|&nbsp; ↓ = lower is better &nbsp;|&nbsp; Click a row to see full breakdown
+        </p>
+
+        <div class="mt-3 flex justify-between items-center flex-wrap gap-1">
+          <p class="text-muted" style="font-size:.88rem">
+            Ready to build your formula? Click below →
+          </p>
+          <button class="btn btn-primary btn-lg" @click="goToPanel(3)">
+            Build My Stat →
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PANEL 3 — Build Your Stat                                            -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="panel-section" :class="{ active: panel===3 }">
+
+      <!-- Formula builder -->
+      <div class="card mb-0">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-3">
+          <h2>⚗️ Build Your Stat</h2>
+          <button class="btn btn-ghost btn-sm no-print" @click="goToPanel(2)">← Explore Data</button>
+        </div>
+
+        <!-- Stat name -->
+        <div class="mb-3">
+          <label class="section-label" for="statName201">Name Your Stat</label>
+          <input
+            id="statName201"
+            class="name-input"
+            type="text"
+            x-model="statName"
+            placeholder='e.g. "GOAT Score", "All-Around Index", "Complete QB Rating"'
+            maxlength="50"
+          >
+        </div>
+
+        <hr class="divider">
+
+        <!-- Weight sliders -->
+        <div class="mb-2">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <p class="section-label">Assign Weights (must add to 100%)</p>
+            <button class="btn btn-outline btn-sm no-print" @click="autoBalance()">Auto-Balance</button>
+          </div>
+          <p class="text-muted" style="font-size:.83rem">Use + and − to set how much each stat counts. A stat at 0% is not included.</p>
+        </div>
+
+        <div>
+          <template x-for="stat in stats201" :key="stat">
+            <div class="weight-row">
+              <div class="weight-label">
+                <span x-text="statShort(stat)"></span>
+                <span x-show="sport.statMeta[stat].direction === -1" class="neg-indicator">↓</span>
+              </div>
+              <div
+                class="weight-bar-track"
+                @click="setWeight(stat, Math.round($event.offsetX / $el.offsetWidth * 100))"
+              >
+                <div class="weight-bar-fill" :style="'width:' + (weights[stat]||0) + '%'"></div>
+              </div>
+              <div class="weight-pct" x-text="(weights[stat]||0) + '%'"></div>
+              <div class="weight-btns">
+                <button class="weight-btn" @click="nudgeWeight(stat, -5)">−</button>
+                <button class="weight-btn" @click="nudgeWeight(stat,  5)">+</button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Total display -->
+        <div class="total-display" :class="{ valid: weightValid, invalid: !weightValid && hasWeights }">
+          <span x-text="weightValid ? '✓' : hasWeights ? '⚠' : '○'"></span>
+          <span>Total: <strong x-text="totalWeight + '%'"></strong></span>
+          <span x-show="!weightValid && hasWeights" class="text-danger" style="font-size:.82rem;margin-left:.3rem">
+            (needs to equal 100%)
+          </span>
+          <span x-show="weightValid" class="text-success" style="font-size:.82rem;margin-left:.3rem">
+            Formula is ready!
+          </span>
+        </div>
+
+        <!-- Formula display -->
+        <div class="formula-box mt-2" x-show="hasWeights">
+          <strong x-text="statName || 'My Stat'"></strong>: <span x-text="formulaText"></span>
+        </div>
+
+        <!-- Chart type selector -->
+        <div class="mt-3 flex items-center gap-1 flex-wrap no-print">
+          <span class="section-label" style="margin-bottom:0">Chart type:</span>
+          <button
+            class="btn btn-sm"
+            :class="chartType === 'bar' ? 'btn-primary' : 'btn-outline'"
+            @click="chartType='bar'; renderChart()"
+          >Bar Chart</button>
+          <button
+            class="btn btn-sm"
+            :class="chartType === 'radar' ? 'btn-primary' : 'btn-outline'"
+            :disabled="!canRadar"
+            @click="chartType='radar'; renderChart()"
+            :title="!canRadar ? 'Weight at least 3 stats to enable radar chart' : ''"
+          >Radar Chart</button>
+          <span x-show="!canRadar" class="text-muted" style="font-size:.78rem">(weight 3+ stats to unlock)</span>
+        </div>
+      </div>
+
+      <!-- Live chart + leaderboard side by side -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem" class="formula-compare-grid">
+
+        <!-- Chart -->
+        <div class="card">
+          <h3 class="mb-2">📊 <span x-text="statName || 'My Stat'"></span> Chart</h3>
+          <div class="chart-wrap-tall">
+            <canvas id="chart201"></canvas>
+          </div>
+          <div class="mt-2 flex gap-1 flex-wrap no-print">
+            <button class="btn btn-outline btn-sm" @click="downloadChart()">⬇ Download PNG</button>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="card">
+          <h3 class="mb-2">🏆 Leaderboard</h3>
+          <div class="leaderboard" x-show="weightValid">
+            <template x-for="(player, idx) in rankedPlayers" :key="player.id">
+              <div class="lb-row" :class="{ 'rank-1-row': idx===0 }">
+                <div class="lb-rank" :class="{ gold: idx===0 }">
+                  <span x-text="idx===0 ? '🥇' : idx===1 ? '🥈' : idx===2 ? '🥉' : (idx+1)"></span>
+                </div>
+                <div>
+                  <div class="lb-name" x-text="player.name"></div>
+                  <div class="lb-team" x-text="player.team"></div>
+                </div>
+                <div class="lb-score-col">
+                  <div class="lb-bar-track">
+                    <div class="lb-bar-fill" :style="'width:' + player.customScore + '%'"></div>
+                  </div>
+                  <div class="lb-score-num" x-text="player.customScore"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div x-show="!weightValid" class="text-center" style="padding:2rem">
+            <p style="font-size:1.5rem">⚖️</p>
+            <p class="text-muted mt-1">Set weights that add to 100% to see the leaderboard.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compare mode -->
+      <div class="card mt-0">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <div>
+            <h3>🔁 Compare Two Formulas</h3>
+            <p style="font-size:.85rem" class="text-muted">Build a second formula to see how different weights change who ranks #1.</p>
+          </div>
+          <button
+            class="btn btn-sm no-print"
+            :class="compareMode ? 'btn-danger' : 'btn-outline'"
+            @click="toggleCompare()"
+          >
+            <span x-text="compareMode ? 'Hide Comparison' : 'Compare Formulas'"></span>
+          </button>
+        </div>
+
+        <div x-show="compareMode" class="mt-3">
+          <!-- Formula 2 builder -->
+          <div class="mb-2">
+            <input class="name-input" type="text" x-model="statName2"
+              placeholder="Name Formula 2 (e.g. &quot;Scoring-First Stat&quot;)" maxlength="50" style="max-width:360px">
+          </div>
+          <div class="mb-2">
+            <template x-for="stat in stats201" :key="stat">
+              <div class="weight-row">
+                <div class="weight-label">
+                  <span x-text="statShort(stat)"></span>
+                  <span x-show="sport.statMeta[stat].direction === -1" class="neg-indicator">↓</span>
+                </div>
+                <div class="weight-bar-track"
+                  @click="setWeight(stat, Math.round($event.offsetX / $el.offsetWidth * 100), 2)">
+                  <div class="weight-bar-fill" :style="'width:' + (weights2[stat]||0) + '%'"></div>
+                </div>
+                <div class="weight-pct" x-text="(weights2[stat]||0) + '%'"></div>
+                <div class="weight-btns">
+                  <button class="weight-btn" @click="nudgeWeight(stat, -5, 2)">−</button>
+                  <button class="weight-btn" @click="nudgeWeight(stat,  5, 2)">+</button>
+                </div>
+              </div>
+            </template>
+            <div class="total-display mt-1" :class="{ valid: weightValid2, invalid: !weightValid2 && totalWeight2>0 }">
+              <span x-text="weightValid2 ? '✓' : '○'"></span>
+              <span>Formula 2 Total: <strong x-text="totalWeight2 + '%'"></strong></span>
+            </div>
+          </div>
+
+          <!-- Side by side leaderboards -->
+          <div class="formula-compare-grid">
+            <div class="compare-panel">
+              <h4 x-text="(statName || 'Formula 1') + ' Ranking'"></h4>
+              <div class="leaderboard" x-show="weightValid">
+                <template x-for="(p,i) in rankedPlayers.slice(0,5)" :key="p.id">
+                  <div class="lb-row" :class="{'rank-1-row': i===0}">
+                    <div class="lb-rank" :class="{gold:i===0}" x-text="i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)"></div>
+                    <div class="lb-name" x-text="p.name.split(' ').slice(-1)[0]"></div>
+                    <div class="lb-score-num" x-text="p.customScore"></div>
+                  </div>
+                </template>
+              </div>
+              <canvas id="chart201b" style="max-height:200px;margin-top:.75rem"></canvas>
+            </div>
+            <div class="compare-panel">
+              <h4 x-text="(statName2 || 'Formula 2') + ' Ranking'"></h4>
+              <div class="leaderboard" x-show="weightValid2">
+                <template x-for="(p,i) in rankedPlayers2.slice(0,5)" :key="p.id">
+                  <div class="lb-row" :class="{'rank-1-row': i===0}">
+                    <div class="lb-rank" :class="{gold:i===0}" x-text="i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)"></div>
+                    <div class="lb-name" x-text="p.name.split(' ').slice(-1)[0]"></div>
+                    <div class="lb-score-num" x-text="p.customScore"></div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex justify-between items-center flex-wrap gap-1">
+        <p class="text-muted" style="font-size:.88rem">
+          Happy with your formula? Write your analysis below.
+        </p>
+        <button class="btn btn-primary btn-lg" :disabled="!weightValid" @click="goToPanel(4)">
+          Write My Report →
+        </button>
+      </div>
+
+    </div><!-- /panel 3 -->
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PANEL 4 — Scouting Report                                            -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div class="panel-section" :class="{ active: panel===4 }">
+
+      <!-- No-print actions -->
+      <div class="no-print flex items-center justify-between mb-2 flex-wrap gap-1">
+        <button class="btn btn-ghost btn-sm" @click="goToPanel(3)">← Back to Builder</button>
+        <div class="flex gap-1 flex-wrap">
+          <button class="btn btn-outline btn-sm" @click="copyShareLink()">🔗 Share Link</button>
+          <button class="btn btn-primary" @click="printReport()">🖨 Print Report</button>
+        </div>
+      </div>
+
+      <!-- Report header (printed) -->
+      <div class="analytic-card">
+        <div class="analytic-card-header">
+          <span class="sport-emoji" x-text="sport?.emoji"></span>
+          <div>
+            <div style="font-size:.75rem;opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.06em"
+              x-text="sport?.name + ' · ' + sport?.season"></div>
+            <h2 style="color:#fff" x-text="(statName || 'My Stat') + ' — Scouting Report'"></h2>
+          </div>
+          <div style="margin-left:auto">
+            <input
+              class="name-input"
+              style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff;width:180px"
+              type="text" x-model="studentName" placeholder="Your name"
+            >
+          </div>
+        </div>
+
+        <div class="analytic-card-body">
+
+          <!-- Formula -->
+          <div class="formula-box mb-3">
+            <strong x-text="statName || 'My Stat'"></strong>: <span x-text="formulaText"></span>
+          </div>
+
+          <!-- Chart (from builder) -->
+          <p class="section-label">My Chart</p>
+          <div style="height:300px;background:var(--color-bg);border-radius:10px;padding:.5rem;margin-bottom:1.5rem">
+            <canvas id="chart201_report"></canvas>
+          </div>
+
+          <!-- Leaderboard top 5 -->
+          <p class="section-label mb-2">My Leaderboard (Top 5)</p>
+          <div class="leaderboard mb-3">
+            <template x-for="(player, idx) in rankedPlayers.slice(0,5)" :key="player.id">
+              <div class="lb-row" :class="{ 'rank-1-row': idx===0 }">
+                <div class="lb-rank" :class="{ gold: idx===0 }">
+                  <span x-text="idx===0 ? '🥇' : idx===1 ? '🥈' : idx===2 ? '🥉' : (idx+1)"></span>
+                </div>
+                <div>
+                  <div class="lb-name" x-text="player.name"></div>
+                  <div class="lb-team" x-text="player.team"></div>
+                </div>
+                <div class="lb-score-col">
+                  <div class="lb-bar-track">
+                    <div class="lb-bar-fill" :style="'width:' + player.customScore + '%'"></div>
+                  </div>
+                  <div class="lb-score-num" x-text="player.customScore"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Vocab sidebar -->
+          <div class="no-print card mb-2" style="padding:.75rem">
+            <p class="section-label mb-1">Analyst Vocabulary — click to insert</p>
+            <div class="vocab-sidebar" style="padding:0">
+              <template x-for="word in ['outlier','normalize','weight','correlation','rank','average','trend','distribution','significant','variance']" :key="word">
+                <button class="vocab-pill" @click="insertVocab(word)" type="button" x-text="word"></button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Report prompts -->
+          <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+            <div>
+              <p class="report-prompt">1. What does your stat measure? Why did you weight it the way you did?</p>
+              <textarea
+                class="report-textarea"
+                x-model="report1"
+                data-report="report1"
+                rows="4"
+                placeholder="Explain what your stat is designed to capture and why you chose those weights..."
+              ></textarea>
+              <div class="word-count" x-text="wordCount(report1) + ' words'"></div>
+            </div>
+
+            <div>
+              <p class="report-prompt">2. Who came out #1 — and does that match what you expected?</p>
+              <textarea
+                class="report-textarea"
+                x-model="report2"
+                data-report="report2"
+                rows="4"
+                placeholder="Name the top player in your leaderboard and explain whether it surprised you..."
+              ></textarea>
+              <div class="word-count" x-text="wordCount(report2) + ' words'"></div>
+            </div>
+
+            <div>
+              <p class="report-prompt">3. What would change if you gave a different stat a higher weight? What does that tell you?</p>
+              <textarea
+                class="report-textarea"
+                x-model="report3"
+                data-report="report3"
+                rows="4"
+                placeholder="Think about what happens to the leaderboard when you shift the weights around..."
+              ></textarea>
+              <div class="word-count" x-text="wordCount(report3) + ' words'"></div>
+            </div>
+
+            <div>
+              <p class="report-prompt">4. How is your stat different from just looking at one number (like points per game)?</p>
+              <textarea
+                class="report-textarea"
+                x-model="report4"
+                data-report="report4"
+                rows="4"
+                placeholder="Explain the advantage of combining multiple stats into one composite score..."
+              ></textarea>
+              <div class="word-count" x-text="wordCount(report4) + ' words'"></div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /panel 4 -->
+
+  </main>
+
+  <!-- ── Spotlight Modal ──────────────────────────────────────────────────── -->
+  <div
+    class="modal-backdrop"
+    x-show="spotlight !== null"
+    x-transition
+    @click.self="closeSpotlight()"
+    @keydown.escape.window="closeSpotlight()"
+    x-cloak
+  >
+    <div class="modal" role="dialog" aria-modal="true" x-show="spotlight">
+      <div class="modal-header">
+        <div>
+          <h3 x-text="spotlight?.name"></h3>
+          <div class="text-muted" style="font-size:.85rem" x-text="spotlight?.team + ' · ' + sport?.season"></div>
+        </div>
+        <button class="modal-close" @click="closeSpotlight()" aria-label="Close">×</button>
+      </div>
+
+      <!-- Stat bars + rank -->
+      <div class="stat-bar-list">
+        <template x-for="stat in stats201" :key="stat">
+          <div>
+            <div class="stat-bar-row">
+              <span class="stat-bar-label">
+                <span x-text="statShort(stat)"></span>
+                <span
+                  class="rank-pill"
+                  :class="leagueRank(spotlight, stat) === 1 ? 'rank-pill-1' : 'rank-pill-other'"
+                  style="margin-left:.3rem"
+                >
+                  #<span x-text="leagueRank(spotlight, stat)"></span>
+                </span>
+              </span>
+              <div class="stat-bar-track">
+                <div
+                  class="stat-bar-fill"
+                  :class="{ neg: sport.statMeta[stat].direction === -1 }"
+                  :style="'width:' + statBarPct(spotlight, stat) + '%'"
+                ></div>
+              </div>
+              <span class="stat-bar-val" x-text="spotlight?.[stat]"></span>
+            </div>
+            <div style="font-size:.72rem;color:var(--color-muted);padding-left:85px;margin-top:-.2rem">
+              League avg: <span x-text="leagueAvg(stat)"></span>
+              <span x-show="sport.statMeta[stat].direction === -1" style="color:var(--color-danger)"> (lower is better)</span>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="fun-fact" x-text="spotlight?.fact"></div>
+
+      <button class="btn btn-ghost btn-sm mt-2" @click="closeSpotlight()">Close</button>
+    </div>
+  </div>
+
+  <!-- ── Toast ─────────────────────────────────────────────────────────────── -->
+  <div class="toast" x-show="toastMsg !== ''" x-text="toastMsg" x-cloak></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/players.js"></script>
+  <script src="../assets/js/track201.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+
+  <!-- Copy chart to report panel when navigating to panel 4 -->
+  <script>
+    document.addEventListener('alpine:init', () => {
+      // After Alpine initialises, watch for panel 4 and clone the chart
+      document.addEventListener('DOMContentLoaded', () => {});
+    });
+    // Duplicate chart to report canvas when panel 4 is shown
+    function cloneChartToReport() {
+      const src = document.getElementById('chart201');
+      const dst = document.getElementById('chart201_report');
+      if (!src || !dst) return;
+      const ctx = dst.getContext('2d');
+      ctx.clearRect(0, 0, dst.width, dst.height);
+      dst.width = src.width;
+      dst.height = src.height;
+      ctx.drawImage(src, 0, 0);
+    }
+    // Expose to Alpine panel switching
+    document.addEventListener('alpine:init', () => {
+      Alpine.effect(() => {});
+    });
+  </script>
+</body>
+</html>
