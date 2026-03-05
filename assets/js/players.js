@@ -1,7 +1,303 @@
-// ─── BSC-BUILDANALYTIC: Player Data + Formula Engine ────────────────────────
-// All stats are 2024-25 (NBA) / 2024 season (NFL, MLB)
+// ─── BSC-BUILDANALYTIC v2: Player Data ────────────────────────────────────────
+// Pure data file — all computation is in engine.js
+// Stats are 2024-25 (NBA) / 2024 season (NFL, MLB)
 // direction: +1 = higher is better, -1 = lower is better
 
+// ── NBA Position Group Player Data ─────────────────────────────────────────────
+const NBA_PLAYERS = [
+  // Guards
+  { id:'sga',     name:'Shai Gilgeous-Alexander', team:'OKC Thunder',          positionGroup:'guard',
+    ppg:30.1, reb:5.5,  ast:6.4,  fgp:53.5, tpp:35.1, stl:1.6, blk:0.6, tov:2.4,
+    prevSeason:{ ppg:31.4, reb:5.5, ast:6.9, fgp:53.7, tpp:34.9, stl:1.8, blk:0.7, tov:2.4 },
+    fact:'He led the Thunder to the best record in the West.' },
+  { id:'curry',   name:'Stephen Curry',            team:'Golden State Warriors',positionGroup:'guard',
+    ppg:26.4, reb:4.4,  ast:5.2,  fgp:45.3, tpp:41.5, stl:0.9, blk:0.4, tov:3.2,
+    prevSeason:{ ppg:26.4, reb:4.4, ast:5.1, fgp:45.3, tpp:41.0, stl:0.9, blk:0.3, tov:3.2 },
+    fact:'He holds the all-time record for three-pointers made.' },
+  { id:'ant',     name:'Anthony Edwards',          team:'Minnesota Timberwolves',positionGroup:'guard',
+    ppg:25.9, reb:5.4,  ast:5.1,  fgp:46.5, tpp:36.0, stl:1.5, blk:0.7, tov:2.6,
+    prevSeason:{ ppg:25.9, reb:5.4, ast:5.1, fgp:46.5, tpp:36.0, stl:1.5, blk:0.7, tov:2.6 },
+    fact:'He was the #1 overall pick in the 2020 NBA Draft.' },
+  { id:'booker',  name:'Devin Booker',             team:'Phoenix Suns',         positionGroup:'guard',
+    ppg:25.1, reb:4.5,  ast:6.6,  fgp:47.9, tpp:37.6, stl:0.9, blk:0.3, tov:2.8,
+    prevSeason:{ ppg:27.1, reb:4.5, ast:6.9, fgp:49.6, tpp:36.0, stl:1.1, blk:0.4, tov:3.2 },
+    fact:'He scored 70 points in a single game in 2017.' },
+  { id:'hali',    name:'Tyrese Haliburton',        team:'Indiana Pacers',        positionGroup:'guard',
+    ppg:20.1, reb:3.9,  ast:10.9, fgp:46.7, tpp:38.0, stl:1.7, blk:0.5, tov:3.0,
+    prevSeason:{ ppg:20.1, reb:3.9, ast:10.9, fgp:46.7, tpp:38.0, stl:1.7, blk:0.5, tov:3.0 },
+    fact:'He led the entire NBA in assists during the 2023-24 season.' },
+  { id:'fox',     name:"De'Aaron Fox",             team:'Sacramento Kings',      positionGroup:'guard',
+    ppg:23.0, reb:4.1,  ast:7.6,  fgp:48.5, tpp:33.8, stl:1.5, blk:0.3, tov:2.8,
+    prevSeason:{ ppg:24.9, reb:4.3, ast:6.4, fgp:48.3, tpp:31.5, stl:1.5, blk:0.3, tov:3.4 },
+    fact:'He is one of the fastest players in the NBA, known for his blazing fast-break speed.' },
+  { id:'brunson', name:'Jalen Brunson',            team:'New York Knicks',       positionGroup:'guard',
+    ppg:28.7, reb:3.6,  ast:6.7,  fgp:48.2, tpp:40.1, stl:0.9, blk:0.2, tov:2.4,
+    prevSeason:{ ppg:28.1, reb:3.6, ast:6.7, fgp:47.6, tpp:40.5, stl:0.9, blk:0.2, tov:2.9 },
+    fact:'He became the Knicks\' best player after being a reserve in Dallas for years.' },
+  { id:'lamelo',  name:'LaMelo Ball',              team:'Charlotte Hornets',     positionGroup:'guard',
+    ppg:22.0, reb:5.5,  ast:8.0,  fgp:42.0, tpp:37.2, stl:1.6, blk:0.4, tov:3.1,
+    prevSeason:{ ppg:23.9, reb:5.5, ast:8.4, fgp:42.0, tpp:37.7, stl:1.5, blk:0.5, tov:3.0 },
+    fact:'He became the youngest player ever to record a triple-double in NBA history.' },
+  { id:'maxey',   name:'Tyrese Maxey',             team:'Philadelphia 76ers',    positionGroup:'guard',
+    ppg:25.9, reb:3.7,  ast:6.2,  fgp:47.9, tpp:38.8, stl:1.2, blk:0.4, tov:2.2,
+    prevSeason:{ ppg:25.9, reb:3.7, ast:6.2, fgp:47.9, tpp:38.8, stl:1.2, blk:0.4, tov:2.2 },
+    fact:'He improved his scoring average by over 10 points per game in just two seasons.' },
+
+  // Wings
+  { id:'giannis', name:'Giannis Antetokounmpo',   team:'Milwaukee Bucks',       positionGroup:'wing',
+    ppg:30.4, reb:11.8, ast:6.4,  fgp:61.1, tpp:15.4, stl:1.2, blk:1.1, tov:3.6,
+    prevSeason:{ ppg:30.4, reb:11.5, ast:6.5, fgp:61.2, tpp:27.4, stl:1.2, blk:1.1, tov:3.4 },
+    fact:'He was named the NBA MVP twice before age 28.' },
+  { id:'luka',    name:'Luka Doncic',             team:'Dallas Mavericks',       positionGroup:'wing',
+    ppg:28.1, reb:8.4,  ast:7.9,  fgp:48.2, tpp:37.1, stl:1.4, blk:0.4, tov:3.5,
+    prevSeason:{ ppg:33.9, reb:9.2, ast:9.8, fgp:48.7, tpp:38.2, stl:1.4, blk:0.4, tov:4.0 },
+    fact:'He won three EuroLeague championships before coming to the NBA.' },
+  { id:'lebron',  name:'LeBron James',            team:'LA Lakers',              positionGroup:'wing',
+    ppg:24.0, reb:8.3,  ast:8.1,  fgp:50.1, tpp:40.5, stl:1.2, blk:0.5, tov:3.0,
+    prevSeason:{ ppg:25.7, reb:7.3, ast:8.3, fgp:54.0, tpp:41.0, stl:1.3, blk:0.6, tov:3.5 },
+    fact:'He is the all-time leading scorer in NBA history.' },
+  { id:'durant',  name:'Kevin Durant',            team:'Phoenix Suns',           positionGroup:'wing',
+    ppg:27.3, reb:6.8,  ast:4.5,  fgp:52.8, tpp:41.5, stl:0.9, blk:1.1, tov:2.7,
+    prevSeason:{ ppg:27.1, reb:6.6, ast:5.0, fgp:52.7, tpp:41.3, stl:0.9, blk:1.1, tov:3.3 },
+    fact:'His wingspan is 7 feet 5 inches — taller than most centers.' },
+  { id:'tatum',   name:'Jayson Tatum',            team:'Boston Celtics',         positionGroup:'wing',
+    ppg:26.9, reb:8.1,  ast:4.9,  fgp:46.5, tpp:37.1, stl:1.0, blk:0.8, tov:2.9,
+    prevSeason:{ ppg:26.9, reb:8.1, ast:4.9, fgp:46.5, tpp:37.1, stl:1.0, blk:0.7, tov:2.9 },
+    fact:'He led the Celtics to the 2024 NBA championship.' },
+  { id:'kawhi',   name:'Kawhi Leonard',           team:'LA Clippers',            positionGroup:'wing',
+    ppg:23.7, reb:6.3,  ast:3.6,  fgp:52.1, tpp:39.8, stl:2.2, blk:0.7, tov:1.7,
+    prevSeason:{ ppg:23.7, reb:6.1, ast:3.6, fgp:52.5, tpp:39.5, stl:2.0, blk:0.7, tov:1.9 },
+    fact:'He has won two NBA championships with two different teams and was Finals MVP both times.' },
+  { id:'banchero',name:'Paolo Banchero',          team:'Orlando Magic',          positionGroup:'wing',
+    ppg:22.6, reb:6.9,  ast:5.4,  fgp:45.0, tpp:32.4, stl:1.0, blk:0.9, tov:2.9,
+    prevSeason:{ ppg:22.6, reb:6.9, ast:5.4, fgp:45.0, tpp:32.4, stl:1.0, blk:0.9, tov:2.9 },
+    fact:'He was born in Seattle and went to high school in Las Vegas before becoming the #1 draft pick.' },
+  { id:'cade',    name:'Cade Cunningham',         team:'Detroit Pistons',        positionGroup:'wing',
+    ppg:22.7, reb:4.4,  ast:8.2,  fgp:43.5, tpp:35.0, stl:1.3, blk:0.5, tov:3.3,
+    prevSeason:{ ppg:22.7, reb:4.4, ast:8.2, fgp:43.5, tpp:35.0, stl:1.3, blk:0.5, tov:3.3 },
+    fact:'He is the face of a Detroit Pistons rebuild and one of the best young playmakers in the NBA.' },
+
+  // Bigs
+  { id:'jokic',   name:'Nikola Jokic',            team:'Denver Nuggets',         positionGroup:'big',
+    ppg:29.7, reb:12.7, ast:10.4, fgp:57.3, tpp:36.0, stl:1.4, blk:0.9, tov:3.1,
+    prevSeason:{ ppg:26.4, reb:12.4, ast:9.0, fgp:58.3, tpp:35.7, stl:1.2, blk:0.9, tov:3.5 },
+    fact:'He is the only center in NBA history to average a triple-double.' },
+  { id:'embiid',  name:'Joel Embiid',             team:'Philadelphia 76ers',     positionGroup:'big',
+    ppg:34.7, reb:11.0, ast:5.6,  fgp:52.9, tpp:38.8, stl:1.1, blk:1.7, tov:3.2,
+    prevSeason:{ ppg:34.7, reb:11.0, ast:5.6, fgp:52.9, tpp:38.8, stl:1.1, blk:1.7, tov:3.2 },
+    fact:'He grew up in Cameroon and only started playing basketball at age 16.' },
+  { id:'bam',     name:'Bam Adebayo',             team:'Miami Heat',             positionGroup:'big',
+    ppg:19.3, reb:10.4, ast:3.9,  fgp:53.7, tpp:28.3, stl:1.3, blk:0.9, tov:2.0,
+    prevSeason:{ ppg:19.3, reb:10.4, ast:3.9, fgp:53.7, tpp:28.3, stl:1.3, blk:0.9, tov:2.0 },
+    fact:'He was an elite high school wrestler before he became an NBA All-Star.' },
+  { id:'sabonis', name:'Domantas Sabonis',        team:'Sacramento Kings',       positionGroup:'big',
+    ppg:20.0, reb:13.5, ast:8.2,  fgp:60.1, tpp:35.0, stl:1.1, blk:0.3, tov:2.8,
+    prevSeason:{ ppg:20.0, reb:13.5, ast:8.2, fgp:60.1, tpp:35.0, stl:1.1, blk:0.3, tov:2.8 },
+    fact:'His father Arvydas Sabonis was a Hall of Fame player. Basketball is in his DNA.' },
+  { id:'siakam',  name:'Pascal Siakam',           team:'Indiana Pacers',         positionGroup:'big',
+    ppg:21.3, reb:7.8,  ast:3.7,  fgp:52.5, tpp:36.0, stl:1.0, blk:0.8, tov:1.9,
+    prevSeason:{ ppg:21.3, reb:7.8, ast:3.7, fgp:52.5, tpp:36.0, stl:1.0, blk:0.8, tov:1.9 },
+    fact:'He grew up in Cameroon and did not start playing basketball until his late teens.' },
+  { id:'mobley',  name:'Evan Mobley',             team:'Cleveland Cavaliers',    positionGroup:'big',
+    ppg:15.7, reb:9.4,  ast:2.9,  fgp:57.3, tpp:31.2, stl:1.0, blk:1.7, tov:1.5,
+    prevSeason:{ ppg:15.0, reb:9.0, ast:2.5, fgp:56.0, tpp:30.0, stl:1.0, blk:1.6, tov:1.4 },
+    fact:'He was the Cavaliers\' third overall draft pick and already one of the best defensive bigs in the league.' },
+  { id:'allen',   name:'Jarrett Allen',           team:'Cleveland Cavaliers',    positionGroup:'big',
+    ppg:13.1, reb:10.5, ast:1.5,  fgp:67.2, tpp:0.0,  stl:0.8, blk:1.2, tov:1.1,
+    prevSeason:{ ppg:13.1, reb:10.2, ast:1.7, fgp:65.0, tpp:0.0, stl:0.9, blk:1.1, tov:1.0 },
+    fact:'He is one of the most efficient shot-blockers in the NBA and rarely takes bad shots.' },
+];
+
+// ── NFL QB Data ──────────────────────────────────────────────────────────────
+const NFL_QB_PLAYERS = [
+  { id:'lamar',   name:'Lamar Jackson',    team:'Baltimore Ravens',    positionGroup:'qb',
+    td:41, int:4,  yardspg:237, compp:67.9, rating:119.6, rushyd:821, sackrate:3.5,
+    prevSeason:{ td:24, int:7, yardspg:235, compp:67.1, rating:102.1, rushyd:821, sackrate:4.1 },
+    fact:'He won the NFL MVP award twice and also rushes more than most running backs.' },
+  { id:'burrow',  name:'Joe Burrow',       team:'Cincinnati Bengals',  positionGroup:'qb',
+    td:43, int:12, yardspg:293, compp:69.3, rating:107.2, rushyd:164, sackrate:6.2,
+    prevSeason:{ td:4, int:4, yardspg:175, compp:68.9, rating:99.5, rushyd:65, sackrate:5.2 },
+    fact:'He wore No. 9 in college and the NFL — his favorite number.' },
+  { id:'mahomes', name:'Patrick Mahomes',  team:'Kansas City Chiefs',  positionGroup:'qb',
+    td:26, int:11, yardspg:250, compp:67.2, rating:101.5, rushyd:376, sackrate:5.8,
+    prevSeason:{ td:27, int:14, yardspg:252, compp:67.2, rating:92.6, rushyd:389, sackrate:6.1 },
+    fact:'He threw 50 touchdown passes in his first full season as a starter.' },
+  { id:'allen',   name:'Josh Allen',       team:'Buffalo Bills',       positionGroup:'qb',
+    td:33, int:10, yardspg:233, compp:63.6, rating:103.2, rushyd:531, sackrate:5.6,
+    prevSeason:{ td:29, int:18, yardspg:254, compp:63.1, rating:92.2, rushyd:534, sackrate:6.5 },
+    fact:'He was once seen as too inaccurate to be an NFL starter — he proved everyone wrong.' },
+  { id:'darnold', name:'Sam Darnold',      team:'Minnesota Vikings',   positionGroup:'qb',
+    td:35, int:12, yardspg:234, compp:67.4, rating:98.0,  rushyd:89,  sackrate:4.0,
+    prevSeason:{ td:16, int:7, yardspg:187, compp:65.1, rating:93.3, rushyd:55, sackrate:5.1 },
+    fact:'He had the biggest bounce-back season in 2024 after struggling for years.' },
+  { id:'stroud',  name:'C.J. Stroud',      team:'Houston Texans',      positionGroup:'qb',
+    td:18, int:3,  yardspg:191, compp:64.2, rating:97.3,  rushyd:270, sackrate:8.4,
+    prevSeason:{ td:23, int:5, yardspg:237, compp:63.9, rating:100.8, rushyd:239, sackrate:7.1 },
+    fact:'He went to the NFL Playoffs in his rookie season.' },
+  { id:'tua',     name:'Tua Tagovailoa',   team:'Miami Dolphins',      positionGroup:'qb',
+    td:19, int:7,  yardspg:181, compp:67.5, rating:96.7,  rushyd:25,  sackrate:4.2,
+    prevSeason:{ td:29, int:14, yardspg:246, compp:69.3, rating:101.1, rushyd:22, sackrate:4.3 },
+    fact:'He is ambidextrous but throws exclusively with his left hand.' },
+  { id:'hurts',   name:'Jalen Hurts',      team:'Philadelphia Eagles', positionGroup:'qb',
+    td:22, int:6,  yardspg:175, compp:68.5, rating:96.3,  rushyd:533, sackrate:6.0,
+    prevSeason:{ td:23, int:15, yardspg:195, compp:68.0, rating:87.1, rushyd:605, sackrate:4.1 },
+    fact:'He was the first player to win a Super Bowl ring after losing one the year before as a backup.' },
+  { id:'love',    name:'Jordan Love',      team:'Green Bay Packers',   positionGroup:'qb',
+    td:25, int:11, yardspg:218, compp:64.8, rating:97.0,  rushyd:175, sackrate:5.6,
+    prevSeason:{ td:32, int:11, yardspg:236, compp:64.4, rating:96.0, rushyd:243, sackrate:6.2 },
+    fact:'He sat on the bench for 3 years learning behind Aaron Rodgers before getting his shot.' },
+  { id:'dak',     name:'Dak Prescott',     team:'Dallas Cowboys',      positionGroup:'qb',
+    td:20, int:8,  yardspg:226, compp:66.4, rating:90.5,  rushyd:118, sackrate:4.6,
+    prevSeason:{ td:36, int:9, yardspg:270, compp:69.4, rating:105.9, rushyd:120, sackrate:3.8 },
+    fact:'He went undrafted in the first three rounds — teams doubted him at the combine.' },
+  { id:'purdy',   name:'Brock Purdy',      team:'San Francisco 49ers', positionGroup:'qb',
+    td:20, int:12, yardspg:224, compp:67.8, rating:95.4,  rushyd:150, sackrate:4.2,
+    prevSeason:{ td:31, int:11, yardspg:263, compp:69.4, rating:113.0, rushyd:144, sackrate:4.0 },
+    fact:'He was the very last pick in the 2022 NFL Draft — known as "Mr. Irrelevant" — yet became a starter.' },
+  { id:'stafford',name:'Matthew Stafford', team:'LA Rams',             positionGroup:'qb',
+    td:14, int:11, yardspg:198, compp:66.5, rating:88.5,  rushyd:48,  sackrate:7.1,
+    prevSeason:{ td:24, int:11, yardspg:213, compp:65.8, rating:92.0, rushyd:38, sackrate:6.8 },
+    fact:'He played 12 seasons in Detroit before finally winning a Super Bowl with the Rams.' },
+  { id:'cousins', name:'Kirk Cousins',     team:'Atlanta Falcons',     positionGroup:'qb',
+    td:18, int:8,  yardspg:218, compp:67.9, rating:96.1,  rushyd:55,  sackrate:5.3,
+    prevSeason:{ td:24, int:8, yardspg:224, compp:69.8, rating:98.0, rushyd:42, sackrate:4.9 },
+    fact:'He is known for his outstanding accuracy and veteran leadership in big games.' },
+];
+
+// ── NFL WR/TE Data ─────────────────────────────────────────────────────────────
+const NFL_WR_PLAYERS = [
+  { id:'lamb',      name:'CeeDee Lamb',     team:'Dallas Cowboys',     positionGroup:'wr',
+    rec:135, recYds:1749, recTD:12, yac:582, targets:181, catchRate:74.6,
+    fact:'He became one of the top receivers in the NFL without a top quarterback throwing to him.' },
+  { id:'chase',     name:"Ja'Marr Chase",   team:'Cincinnati Bengals', positionGroup:'wr',
+    rec:100, recYds:1216, recTD:7,  yac:381, targets:130, catchRate:76.9,
+    fact:'He and QB Joe Burrow were college teammates at LSU before reuniting in the NFL.' },
+  { id:'hill',      name:'Tyreek Hill',     team:'Miami Dolphins',     positionGroup:'wr',
+    rec:119, recYds:1421, recTD:13, yac:465, targets:171, catchRate:69.6,
+    fact:'He ran a 4.29-second 40-yard dash — one of the fastest in NFL Combine history.' },
+  { id:'adams',     name:'Davante Adams',   team:'Las Vegas Raiders',  positionGroup:'wr',
+    rec:103, recYds:1144, recTD:8,  yac:298, targets:137, catchRate:75.2,
+    fact:'He is considered one of the best route runners in the NFL.' },
+  { id:'diggs',     name:'Stefon Diggs',    team:'Buffalo Bills',      positionGroup:'wr',
+    rec:107, recYds:1183, recTD:11, yac:341, targets:145, catchRate:73.8,
+    fact:'His "Minneapolis Miracle" touchdown catch is one of the most famous plays in NFL history.' },
+  { id:'kelce',     name:'Travis Kelce',    team:'Kansas City Chiefs', positionGroup:'wr',
+    rec:93,  recYds:984,  recTD:5,  yac:350, targets:121, catchRate:76.9,
+    fact:'He is the most productive tight end in NFL history by receiving yards.' },
+  { id:'kupp',      name:'Cooper Kupp',     team:'LA Rams',            positionGroup:'wr',
+    rec:67,  recYds:812,  recTD:6,  yac:298, targets:99,  catchRate:67.7,
+    fact:'He set the single-season receiving record in 2021 and won Super Bowl MVP that year.' },
+  { id:'evans',     name:'Mike Evans',      team:'Tampa Bay Buccaneers',positionGroup:'wr',
+    rec:79,  recYds:1255, recTD:13, yac:187, targets:104, catchRate:76.0,
+    fact:'He has recorded 1,000+ receiving yards in every single season of his NFL career.' },
+  { id:'jefferson', name:'Justin Jefferson', team:'Minnesota Vikings',  positionGroup:'wr',
+    rec:68,  recYds:1074, recTD:5,  yac:312, targets:97,  catchRate:70.1,
+    fact:'He broke the record for most receiving yards in a player\'s first two NFL seasons.' },
+];
+
+// ── MLB Hitter Data ───────────────────────────────────────────────────────────
+const MLB_HITTER_PLAYERS = [
+  { id:'ohtani',   name:'Shohei Ohtani',        team:'LA Dodgers',         positionGroup:'hitter',
+    hr:54, rbi:130, avg:0.310, obp:0.390, so:98,  sb:59, slg:0.646, ops:1.036,
+    prevSeason:{ hr:44, rbi:95, avg:0.304, obp:0.412, so:143, sb:20, slg:0.654, ops:1.066 },
+    fact:'He is the only player in baseball history to be an elite starter AND a top home run hitter.' },
+  { id:'judge',    name:'Aaron Judge',          team:'New York Yankees',   positionGroup:'hitter',
+    hr:58, rbi:144, avg:0.322, obp:0.458, so:170, sb:10, slg:0.701, ops:1.159,
+    prevSeason:{ hr:37, rbi:75, avg:0.267, obp:0.406, so:142, sb:10, slg:0.556, ops:0.962 },
+    fact:'He broke Roger Maris\'s American League home run record in 2022.' },
+  { id:'witt',     name:'Bobby Witt Jr.',       team:'Kansas City Royals', positionGroup:'hitter',
+    hr:32, rbi:97,  avg:0.332, obp:0.385, so:111, sb:31, slg:0.588, ops:0.973,
+    prevSeason:{ hr:30, rbi:89, avg:0.276, obp:0.319, so:111, sb:49, slg:0.529, ops:0.848 },
+    fact:'He was a star shortstop, third baseman, and pitcher in high school.' },
+  { id:'soto',     name:'Juan Soto',            team:'New York Mets',      positionGroup:'hitter',
+    hr:41, rbi:109, avg:0.288, obp:0.419, so:117, sb:0,  slg:0.614, ops:1.033,
+    prevSeason:{ hr:35, rbi:109, avg:0.275, obp:0.410, so:136, sb:3, slg:0.519, ops:0.929 },
+    fact:'He made his MLB debut at age 19 and hit .292 as a teenager.' },
+  { id:'alvarez',  name:'Yordan Alvarez',       team:'Houston Astros',     positionGroup:'hitter',
+    hr:35, rbi:104, avg:0.308, obp:0.393, so:113, sb:0,  slg:0.590, ops:0.983,
+    prevSeason:{ hr:31, rbi:97, avg:0.293, obp:0.371, so:114, sb:1, slg:0.534, ops:0.905 },
+    fact:'He was born in Cuba and moved to the U.S. to play professional baseball at age 16.' },
+  { id:'ramirez',  name:'Jose Ramirez',         team:'Cleveland Guardians',positionGroup:'hitter',
+    hr:39, rbi:118, avg:0.281, obp:0.347, so:79,  sb:21, slg:0.543, ops:0.890,
+    prevSeason:{ hr:29, rbi:105, avg:0.282, obp:0.362, so:68, sb:25, slg:0.530, ops:0.892 },
+    fact:'He strikes out less than almost any other power hitter in baseball.' },
+  { id:'freeman',  name:'Freddie Freeman',      team:'LA Dodgers',         positionGroup:'hitter',
+    hr:22, rbi:89,  avg:0.282, obp:0.378, so:75,  sb:7,  slg:0.491, ops:0.869,
+    prevSeason:{ hr:29, rbi:78, avg:0.331, obp:0.410, so:86, sb:9, slg:0.567, ops:0.977 },
+    fact:'He was the 2020 NL MVP and hit a walk-off grand slam in the 2024 World Series.' },
+  { id:'tatis',    name:'Fernando Tatis Jr.',   team:'San Diego Padres',   positionGroup:'hitter',
+    hr:31, rbi:105, avg:0.279, obp:0.354, so:159, sb:25, slg:0.537, ops:0.891,
+    prevSeason:{ hr:25, rbi:78, avg:0.257, obp:0.327, so:126, sb:28, slg:0.472, ops:0.799 },
+    fact:'He signed a 14-year, $340 million contract — the longest deal in baseball history.' },
+  { id:'henderson',name:'Gunnar Henderson',     team:'Baltimore Orioles',  positionGroup:'hitter',
+    hr:37, rbi:99,  avg:0.281, obp:0.357, so:135, sb:13, slg:0.533, ops:0.890,
+    prevSeason:{ hr:28, rbi:82, avg:0.255, obp:0.333, so:131, sb:12, slg:0.494, ops:0.827 },
+    fact:'He finished second in the 2024 AL MVP voting in just his second full season.' },
+  { id:'vlad',     name:'Vladimir Guerrero Jr.',team:'Toronto Blue Jays',  positionGroup:'hitter',
+    hr:30, rbi:103, avg:0.273, obp:0.340, so:88,  sb:7,  slg:0.468, ops:0.808,
+    prevSeason:{ hr:26, rbi:97, avg:0.285, obp:0.358, so:75, sb:3, slg:0.513, ops:0.871 },
+    fact:'His father, Vladimir Guerrero Sr., is a Hall of Famer.' },
+  { id:'acuna',    name:'Ronald Acuña Jr.',     team:'Atlanta Braves',     positionGroup:'hitter',
+    hr:41, rbi:106, avg:0.302, obp:0.416, so:149, sb:73, slg:0.596, ops:1.012,
+    prevSeason:{ hr:41, rbi:106, avg:0.302, obp:0.416, so:149, sb:73, slg:0.596, ops:1.012 },
+    fact:'He became the first player ever to hit 40 home runs and steal 70 bases in the same season.' },
+  { id:'betts',    name:'Mookie Betts',         team:'LA Dodgers',         positionGroup:'hitter',
+    hr:26, rbi:88,  avg:0.307, obp:0.408, so:98,  sb:11, slg:0.532, ops:0.940,
+    prevSeason:{ hr:39, rbi:107, avg:0.307, obp:0.408, so:111, sb:14, slg:0.579, ops:0.987 },
+    fact:'He is also an elite bowler and has bowled multiple perfect games.' },
+  { id:'trout',    name:'Mike Trout',           team:'LA Angels',          positionGroup:'hitter',
+    hr:10, rbi:46,  avg:0.220, obp:0.313, so:93,  sb:1,  slg:0.396, ops:0.709,
+    prevSeason:{ hr:18, rbi:44, avg:0.263, obp:0.366, so:92, sb:2, slg:0.490, ops:0.856 },
+    fact:'Despite years of injuries, he is still considered one of the greatest players of his generation.' },
+  { id:'lindor',   name:'Francisco Lindor',     team:'New York Mets',      positionGroup:'hitter',
+    hr:33, rbi:98,  avg:0.273, obp:0.355, so:127, sb:22, slg:0.512, ops:0.867,
+    prevSeason:{ hr:31, rbi:98, avg:0.262, obp:0.338, so:141, sb:23, slg:0.472, ops:0.810 },
+    fact:'He is fluent in English, Spanish, and can communicate in multiple other languages.' },
+  { id:'devers',   name:'Rafael Devers',        team:'Boston Red Sox',     positionGroup:'hitter',
+    hr:33, rbi:97,  avg:0.251, obp:0.330, so:147, sb:0,  slg:0.468, ops:0.798,
+    prevSeason:{ hr:33, rbi:97, avg:0.251, obp:0.330, so:147, sb:0, slg:0.468, ops:0.798 },
+    fact:'He signed a $313 million contract extension — one of the largest in Red Sox history.' },
+  { id:'seager',   name:'Corey Seager',         team:'Texas Rangers',      positionGroup:'hitter',
+    hr:33, rbi:96,  avg:0.278, obp:0.346, so:133, sb:0,  slg:0.521, ops:0.867,
+    prevSeason:{ hr:33, rbi:96, avg:0.278, obp:0.346, so:133, sb:0, slg:0.521, ops:0.867 },
+    fact:'He won World Series MVP trophies with both the Dodgers (2020) and the Rangers (2023).' },
+];
+
+// ── MLB Pitcher Data ──────────────────────────────────────────────────────────
+const MLB_PITCHER_PLAYERS = [
+  { id:'cole_p',   name:'Gerrit Cole',        team:'New York Yankees',   positionGroup:'pitcher',
+    era:2.63, whip:0.94, kper9:11.9, wins:17, qs:24, bb9:1.7,
+    fact:'He is one of the most dominant strikeout pitchers in baseball history.' },
+  { id:'strider',  name:'Spencer Strider',    team:'Atlanta Braves',     positionGroup:'pitcher',
+    era:3.86, whip:1.01, kper9:13.1, wins:18, qs:22, bb9:2.1,
+    fact:'He is the hardest-throwing starting pitcher in MLB, regularly hitting 100 mph.' },
+  { id:'webb',     name:'Logan Webb',         team:'San Francisco Giants',positionGroup:'pitcher',
+    era:3.25, whip:1.11, kper9:8.3,  wins:11, qs:26, bb9:2.2,
+    fact:'He uses elite ground ball rates instead of strikeouts to dominate hitters.' },
+  { id:'wheeler',  name:'Zack Wheeler',       team:'Philadelphia Phillies',positionGroup:'pitcher',
+    era:2.91, whip:0.99, kper9:9.7,  wins:13, qs:28, bb9:1.9,
+    fact:'He bounced back from Tommy John surgery to become an Ace and Cy Young finalist.' },
+  { id:'fried_p',  name:'Max Fried',          team:'Atlanta Braves',     positionGroup:'pitcher',
+    era:3.23, whip:1.17, kper9:8.0,  wins:11, qs:24, bb9:2.8,
+    fact:'He signed a $218 million contract with the Yankees — the biggest deal ever for a left-handed pitcher.' },
+  { id:'lopez',    name:'Pablo Lopez',        team:'Minnesota Twins',    positionGroup:'pitcher',
+    era:3.66, whip:1.22, kper9:9.1,  wins:14, qs:21, bb9:2.5,
+    fact:'He was born in Venezuela and is known for his savvy pitching despite not having elite velocity.' },
+  { id:'gausman',  name:'Kevin Gausman',      team:'Toronto Blue Jays',  positionGroup:'pitcher',
+    era:3.16, whip:1.04, kper9:10.5, wins:14, qs:23, bb9:2.0,
+    fact:'He developed a split-finger fastball that became one of the nastiest pitches in baseball.' },
+  { id:'burnes',   name:'Corbin Burnes',      team:'Milwaukee Brewers',  positionGroup:'pitcher',
+    era:3.39, whip:1.06, kper9:10.0, wins:12, qs:21, bb9:2.2,
+    fact:'He won the 2021 NL Cy Young Award and is known for his unprecedented spin rates.' },
+  { id:'glasnow_p',name:'Tyler Glasnow',      team:'Tampa Bay Rays',     positionGroup:'pitcher',
+    era:3.53, whip:1.05, kper9:11.6, wins:10, qs:18, bb9:2.7,
+    fact:'He stands 6-foot-8 and uses his massive frame to generate ridiculous downward movement on his pitches.' },
+  { id:'alcantara',name:'Sandy Alcantara',    team:'Miami Marlins',      positionGroup:'pitcher',
+    era:2.28, whip:0.98, kper9:8.5,  wins:7,  qs:26, bb9:2.1,
+    fact:'He won the 2022 NL Cy Young Award with a stunning 2.28 ERA and unmatched durability.' },
+];
+
+// ── Main SPORTS Object ────────────────────────────────────────────────────────
 const SPORTS = {
   nba: {
     id: 'nba',
@@ -9,29 +305,37 @@ const SPORTS = {
     emoji: '🏀',
     label: 'Basketball',
     season: '2024–25 Season',
-    stats101: ['ppg', 'reb', 'ast'],
-    stats201: ['ppg', 'reb', 'ast', 'fgp', 'tpp'],
+    requiresPositionGroup: false,
+    stats101: ['ppg', 'reb', 'ast', 'stl'],
+    stats201: ['ppg', 'reb', 'ast', 'fgp', 'tpp', 'stl', 'blk', 'tov'],
     statMeta: {
-      ppg:  { label: 'Points Per Game',    short: 'PPG',  direction: +1, decimals: 1, fun: 'scoring' },
-      reb:  { label: 'Rebounds Per Game',  short: 'REB',  direction: +1, decimals: 1, fun: 'rebounding' },
-      ast:  { label: 'Assists Per Game',   short: 'AST',  direction: +1, decimals: 1, fun: 'playmaking' },
-      fgp:  { label: 'Field Goal %',       short: 'FG%',  direction: +1, decimals: 1, fun: 'efficiency' },
-      tpp:  { label: '3-Point %',          short: '3P%',  direction: +1, decimals: 1, fun: 'shooting' },
+      ppg:  { label: 'Points Per Game',      short: 'PPG',  direction: +1, decimals: 1, fun: 'scoring' },
+      reb:  { label: 'Rebounds Per Game',    short: 'REB',  direction: +1, decimals: 1, fun: 'rebounding' },
+      ast:  { label: 'Assists Per Game',     short: 'AST',  direction: +1, decimals: 1, fun: 'playmaking' },
+      fgp:  { label: 'Field Goal %',         short: 'FG%',  direction: +1, decimals: 1, fun: 'efficiency' },
+      tpp:  { label: '3-Point %',            short: '3P%',  direction: +1, decimals: 1, fun: 'shooting' },
+      stl:  { label: 'Steals Per Game',      short: 'STL',  direction: +1, decimals: 1, fun: 'defense' },
+      blk:  { label: 'Blocks Per Game',      short: 'BLK',  direction: +1, decimals: 1, fun: 'shot-blocking' },
+      tov:  { label: 'Turnovers Per Game',   short: 'TOV',  direction: -1, decimals: 1, fun: 'ball security', note: 'Lower is better' },
     },
-    players: [
-      { id: 'sga',     name: 'Shai Gilgeous-Alexander', team: 'OKC Thunder',      ppg: 30.1, reb: 5.5,  ast: 6.4,  fgp: 53.5, tpp: 35.1, fact: 'He led the Thunder to the best record in the West.' },
-      { id: 'giannis', name: 'Giannis Antetokounmpo',   team: 'Milwaukee Bucks',   ppg: 30.4, reb: 11.8, ast: 6.4,  fgp: 61.1, tpp: 15.4, fact: 'He was named the NBA MVP twice before age 28.' },
-      { id: 'jokic',   name: 'Nikola Jokic',            team: 'Denver Nuggets',    ppg: 29.7, reb: 12.7, ast: 10.4, fgp: 57.3, tpp: 36.0, fact: 'He is the only center in NBA history to average a triple-double.' },
-      { id: 'embiid',  name: 'Joel Embiid',             team: 'Philadelphia 76ers',ppg: 34.7, reb: 11.0, ast: 5.6,  fgp: 52.9, tpp: 38.8, fact: 'He grew up in Cameroon and only started playing basketball at age 16.' },
-      { id: 'luka',    name: 'Luka Doncic',             team: 'Dallas Mavericks',  ppg: 28.1, reb: 8.4,  ast: 7.9,  fgp: 48.2, tpp: 37.1, fact: 'He won three EuroLeague championships before coming to the NBA.' },
-      { id: 'lebron',  name: 'LeBron James',            team: 'LA Lakers',         ppg: 24.0, reb: 8.3,  ast: 8.1,  fgp: 50.1, tpp: 40.5, fact: 'He is the all-time leading scorer in NBA history.' },
-      { id: 'curry',   name: 'Stephen Curry',           team: 'Golden State Warriors', ppg: 26.4, reb: 4.4, ast: 5.2, fgp: 45.3, tpp: 41.5, fact: 'He holds the all-time record for three-pointers made.' },
-      { id: 'durant',  name: 'Kevin Durant',            team: 'Phoenix Suns',      ppg: 27.3, reb: 6.8,  ast: 4.5,  fgp: 52.8, tpp: 41.5, fact: 'His wingspan is 7 feet 5 inches — taller than most centers.' },
-      { id: 'tatum',   name: 'Jayson Tatum',            team: 'Boston Celtics',    ppg: 26.9, reb: 8.1,  ast: 4.9,  fgp: 46.5, tpp: 37.1, fact: 'He led the Celtics to the 2024 NBA championship.' },
-      { id: 'ant',     name: 'Anthony Edwards',         team: 'Minnesota Timberwolves', ppg: 25.9, reb: 5.4, ast: 5.1, fgp: 46.5, tpp: 36.0, fact: 'He was the #1 overall pick in the 2020 NBA Draft.' },
-      { id: 'booker',  name: 'Devin Booker',            team: 'Phoenix Suns',      ppg: 25.1, reb: 4.5,  ast: 6.6,  fgp: 47.9, tpp: 37.6, fact: 'He scored 70 points in a single game in 2017.' },
-      { id: 'hali',    name: 'Tyrese Haliburton',       team: 'Indiana Pacers',    ppg: 20.1, reb: 3.9,  ast: 10.9, fgp: 46.7, tpp: 38.0, fact: 'He led the entire NBA in assists during the 2023-24 season.' },
-    ],
+    players: NBA_PLAYERS,
+    positionGroups: {
+      all:   { id: 'all',   label: 'All Players' },
+      guard: { id: 'guard', label: 'Guards' },
+      wing:  { id: 'wing',  label: 'Wings' },
+      big:   { id: 'big',   label: 'Bigs / Centers' },
+    },
+    presets101: {
+      'Scorer':     { ppg: 3, reb: 1, ast: 1, stl: 1 },
+      'All-Around': { ppg: 2, reb: 2, ast: 2, stl: 2 },
+      'Defender':   { ppg: 1, reb: 1, ast: 1, stl: 3 },
+    },
+    presets201: {
+      'All-Around':      { ppg: 13, reb: 13, ast: 12, fgp: 12, tpp: 12, stl: 13, blk: 13, tov: 12 },
+      'Scoring-First':   { ppg: 50, reb: 7,  ast: 7,  fgp: 7,  tpp: 7,  stl: 7,  blk: 8,  tov: 7  },
+      'Efficiency-First':{ ppg: 10, reb: 8,  ast: 8,  fgp: 25, tpp: 25, stl: 8,  blk: 8,  tov: 8  },
+      'Defense Counts':  { ppg: 15, reb: 10, ast: 10, fgp: 5,  tpp: 5,  stl: 15, blk: 15, tov: 25 },
+    },
   },
 
   nfl: {
@@ -40,27 +344,69 @@ const SPORTS = {
     emoji: '🏈',
     label: 'Football',
     season: '2024 Season',
-    stats101: ['td', 'int', 'rating'],
-    stats201: ['td', 'int', 'yardspg', 'compp', 'rating'],
-    statMeta: {
-      td:     { label: 'Touchdowns',         short: 'TD',    direction: +1, decimals: 0, fun: 'scoring' },
-      int:    { label: 'Interceptions',      short: 'INT',   direction: -1, decimals: 0, fun: 'ball security', note: 'Lower is better' },
-      yardspg:{ label: 'Yards Per Game',     short: 'YDS/G', direction: +1, decimals: 0, fun: 'yardage' },
-      compp:  { label: 'Completion %',       short: 'COMP%', direction: +1, decimals: 1, fun: 'accuracy' },
-      rating: { label: 'Passer Rating',      short: 'RTG',   direction: +1, decimals: 1, fun: 'overall rating' },
+    requiresPositionGroup: true,
+    positionGroups: {
+      qb: {
+        id: 'qb',
+        label: 'Quarterbacks',
+        stats101: ['td', 'int', 'rating', 'compp'],
+        stats201: ['td', 'int', 'yardspg', 'compp', 'rating', 'rushyd', 'sackrate'],
+        statMeta: {
+          td:      { label: 'Touchdowns',          short: 'TD',     direction: +1, decimals: 0, fun: 'scoring' },
+          int:     { label: 'Interceptions',        short: 'INT',    direction: -1, decimals: 0, fun: 'ball security', note: 'Lower is better' },
+          yardspg: { label: 'Yards Per Game',       short: 'YDS/G',  direction: +1, decimals: 0, fun: 'yardage' },
+          compp:   { label: 'Completion %',         short: 'COMP%',  direction: +1, decimals: 1, fun: 'accuracy' },
+          rating:  { label: 'Passer Rating',        short: 'RTG',    direction: +1, decimals: 1, fun: 'overall rating' },
+          rushyd:  { label: 'Rushing Yards',        short: 'RU YDS', direction: +1, decimals: 0, fun: 'scrambling' },
+          sackrate:{ label: 'Sack Rate %',          short: 'SACK%',  direction: -1, decimals: 1, fun: 'pocket poise', note: 'Lower is better' },
+        },
+        players: NFL_QB_PLAYERS,
+        presets101: {
+          'Scorer':     { td: 3, int: 1, rating: 1, compp: 1 },
+          'All-Around': { td: 2, int: 2, rating: 2, compp: 2 },
+          'Safe QB':    { td: 1, int: 3, rating: 2, compp: 2 },
+        },
+        presets201: {
+          'All-Around':    { td: 14, int: 14, yardspg: 14, compp: 14, rating: 15, rushyd: 14, sackrate: 15 },
+          'Scoring-First': { td: 50, int: 10, yardspg: 10, compp: 5,  rating: 5,  rushyd: 10, sackrate: 10 },
+          'Accuracy-First':{ td: 10, int: 25, yardspg: 5,  compp: 30, rating: 20, rushyd: 5,  sackrate: 5  },
+          'Defense Counts':{ td: 10, int: 35, yardspg: 10, compp: 10, rating: 10, rushyd: 10, sackrate: 15 },
+        },
+      },
+      wr: {
+        id: 'wr',
+        label: 'Wide Receivers & TEs',
+        stats101: ['recYds', 'recTD', 'catchRate'],
+        stats201: ['rec', 'recYds', 'recTD', 'yac', 'targets', 'catchRate'],
+        statMeta: {
+          rec:       { label: 'Receptions',        short: 'REC',    direction: +1, decimals: 0, fun: 'catching' },
+          recYds:    { label: 'Receiving Yards',   short: 'YDS',    direction: +1, decimals: 0, fun: 'yardage' },
+          recTD:     { label: 'Receiving TDs',     short: 'REC TD', direction: +1, decimals: 0, fun: 'scoring' },
+          yac:       { label: 'Yards After Catch', short: 'YAC',    direction: +1, decimals: 0, fun: 'run-after-catch' },
+          targets:   { label: 'Targets',           short: 'TGT',    direction: +1, decimals: 0, fun: 'involvement' },
+          catchRate: { label: 'Catch Rate %',      short: 'CTH%',   direction: +1, decimals: 1, fun: 'reliability' },
+        },
+        players: NFL_WR_PLAYERS,
+        presets101: {
+          'Volume':      { recYds: 3, recTD: 1, catchRate: 1 },
+          'All-Around':  { recYds: 2, recTD: 2, catchRate: 2 },
+          'Efficiency':  { recYds: 1, recTD: 1, catchRate: 3 },
+        },
+        presets201: {
+          'All-Around':    { rec: 17, recYds: 17, recTD: 17, yac: 17, targets: 16, catchRate: 16 },
+          'Volume-First':  { rec: 15, recYds: 15, recTD: 10, yac: 10, targets: 40, catchRate: 10 },
+          'Big Play':      { rec: 10, recYds: 35, recTD: 30, yac: 15, targets: 5,  catchRate: 5  },
+          'Efficiency':    { rec: 10, recYds: 10, recTD: 10, yac: 10, targets: 10, catchRate: 50 },
+        },
+      },
     },
-    players: [
-      { id: 'lamar',    name: 'Lamar Jackson',    team: 'Baltimore Ravens',    td: 41, int: 4,  yardspg: 237, compp: 67.9, rating: 119.6, fact: 'He won the NFL MVP award twice and also rushes more than most running backs.' },
-      { id: 'burrow',   name: 'Joe Burrow',       team: 'Cincinnati Bengals', td: 43, int: 12, yardspg: 293, compp: 69.3, rating: 107.2, fact: 'He wore No. 9 in college and the NFL — his favorite number.' },
-      { id: 'mahomes',  name: 'Patrick Mahomes',  team: 'Kansas City Chiefs', td: 26, int: 11, yardspg: 250, compp: 67.2, rating: 101.5, fact: 'He threw 50 touchdown passes in his first full season as a starter.' },
-      { id: 'allen',    name: 'Josh Allen',       team: 'Buffalo Bills',      td: 33, int: 10, yardspg: 233, compp: 63.6, rating: 103.2, fact: 'He was once seen as too inaccurate to be an NFL starter — he proved everyone wrong.' },
-      { id: 'darnold',  name: 'Sam Darnold',      team: 'Minnesota Vikings',  td: 35, int: 12, yardspg: 234, compp: 67.4, rating: 98.0,  fact: 'He had the biggest bounce-back season in 2024 after struggling for years.' },
-      { id: 'stroud',   name: 'C.J. Stroud',      team: 'Houston Texans',     td: 18, int: 3,  yardspg: 191, compp: 64.2, rating: 97.3,  fact: 'He went to the NFL Playoffs in his rookie season.' },
-      { id: 'tua',      name: 'Tua Tagovailoa',   team: 'Miami Dolphins',     td: 19, int: 7,  yardspg: 181, compp: 67.5, rating: 96.7,  fact: 'He is ambidextrous but throws exclusively with his left hand.' },
-      { id: 'hurts',    name: 'Jalen Hurts',      team: 'Philadelphia Eagles',td: 22, int: 6,  yardspg: 175, compp: 68.5, rating: 96.3,  fact: 'He was the first player to win a Super Bowl ring after losing one the year before as a backup.' },
-      { id: 'love',     name: 'Jordan Love',      team: 'Green Bay Packers',  td: 25, int: 11, yardspg: 218, compp: 64.8, rating: 97.0,  fact: 'He sat on the bench for 3 years learning behind Aaron Rodgers before getting his shot.' },
-      { id: 'dak',      name: 'Dak Prescott',     team: 'Dallas Cowboys',     td: 20, int: 8,  yardspg: 226, compp: 66.4, rating: 90.5,  fact: 'He went undrafted in the first three rounds — teams doubted him at the combine.' },
-    ],
+    // Top-level data = QB (backward compatibility)
+    get stats101()   { return this.positionGroups.qb.stats101; },
+    get stats201()   { return this.positionGroups.qb.stats201; },
+    get statMeta()   { return this.positionGroups.qb.statMeta; },
+    get players()    { return this.positionGroups.qb.players; },
+    get presets101() { return this.positionGroups.qb.presets101; },
+    get presets201() { return this.positionGroups.qb.presets201; },
   },
 
   mlb: {
@@ -69,120 +415,74 @@ const SPORTS = {
     emoji: '⚾',
     label: 'Baseball',
     season: '2024 Season',
-    stats101: ['hr', 'rbi', 'avg'],
-    stats201: ['hr', 'rbi', 'avg', 'obp', 'so'],
-    statMeta: {
-      hr:  { label: 'Home Runs',       short: 'HR',  direction: +1, decimals: 0, fun: 'power' },
-      rbi: { label: 'Runs Batted In',  short: 'RBI', direction: +1, decimals: 0, fun: 'run production' },
-      avg: { label: 'Batting Average', short: 'AVG', direction: +1, decimals: 3, fun: 'contact hitting' },
-      obp: { label: 'On-Base %',       short: 'OBP', direction: +1, decimals: 3, fun: 'getting on base' },
-      so:  { label: 'Strikeouts',      short: 'SO',  direction: -1, decimals: 0, fun: 'contact',  note: 'Lower is better' },
+    requiresPositionGroup: true,
+    positionGroups: {
+      hitter: {
+        id: 'hitter',
+        label: 'Hitters',
+        stats101: ['hr', 'rbi', 'avg', 'sb'],
+        stats201: ['hr', 'rbi', 'avg', 'obp', 'so', 'sb', 'slg', 'ops'],
+        statMeta: {
+          hr:  { label: 'Home Runs',         short: 'HR',  direction: +1, decimals: 0, fun: 'power' },
+          rbi: { label: 'Runs Batted In',    short: 'RBI', direction: +1, decimals: 0, fun: 'run production' },
+          avg: { label: 'Batting Average',   short: 'AVG', direction: +1, decimals: 3, fun: 'contact hitting' },
+          obp: { label: 'On-Base %',         short: 'OBP', direction: +1, decimals: 3, fun: 'getting on base' },
+          so:  { label: 'Strikeouts',        short: 'SO',  direction: -1, decimals: 0, fun: 'contact', note: 'Lower is better' },
+          sb:  { label: 'Stolen Bases',      short: 'SB',  direction: +1, decimals: 0, fun: 'speed' },
+          slg: { label: 'Slugging %',        short: 'SLG', direction: +1, decimals: 3, fun: 'extra-base power' },
+          ops: { label: 'OPS',               short: 'OPS', direction: +1, decimals: 3, fun: 'overall offense' },
+        },
+        players: MLB_HITTER_PLAYERS,
+        presets101: {
+          'Power':      { hr: 3, rbi: 2, avg: 1, sb: 1 },
+          'All-Around': { hr: 2, rbi: 2, avg: 2, sb: 2 },
+          'Speed':      { hr: 1, rbi: 1, avg: 2, sb: 3 },
+        },
+        presets201: {
+          'All-Around':   { hr: 13, rbi: 13, avg: 12, obp: 12, so: 12, sb: 12, slg: 13, ops: 13 },
+          'Power':        { hr: 28, rbi: 28, avg: 5,  obp: 5,  so: 5,  sb: 4,  slg: 20, ops: 5  },
+          'Contact':      { hr: 5,  rbi: 10, avg: 30, obp: 30, so: 15, sb: 5,  slg: 2,  ops: 3  },
+          'Speed & OBP':  { hr: 5,  rbi: 5,  avg: 20, obp: 20, so: 10, sb: 30, slg: 5,  ops: 5  },
+        },
+      },
+      pitcher: {
+        id: 'pitcher',
+        label: 'Pitchers',
+        stats101: ['era', 'kper9', 'wins'],
+        stats201: ['era', 'whip', 'kper9', 'wins', 'qs', 'bb9'],
+        statMeta: {
+          era:   { label: 'Earned Run Average',    short: 'ERA',   direction: -1, decimals: 2, fun: 'preventing runs', note: 'Lower is better' },
+          whip:  { label: 'WHIP',                  short: 'WHIP',  direction: -1, decimals: 2, fun: 'baserunner prevention', note: 'Lower is better' },
+          kper9: { label: 'Strikeouts Per 9 Inn.', short: 'K/9',   direction: +1, decimals: 1, fun: 'strikeout rate' },
+          wins:  { label: 'Wins',                  short: 'W',     direction: +1, decimals: 0, fun: 'winning' },
+          qs:    { label: 'Quality Starts',         short: 'QS',    direction: +1, decimals: 0, fun: 'durability' },
+          bb9:   { label: 'Walks Per 9 Inn.',       short: 'BB/9',  direction: -1, decimals: 1, fun: 'control', note: 'Lower is better' },
+        },
+        players: MLB_PITCHER_PLAYERS,
+        presets101: {
+          'Ace':        { era: 3, kper9: 2, wins: 1 },
+          'All-Around': { era: 2, kper9: 2, wins: 2 },
+          'Workhorse':  { era: 1, kper9: 1, wins: 3 },
+        },
+        presets201: {
+          'All-Around': { era: 17, whip: 17, kper9: 17, wins: 16, qs: 17, bb9: 16 },
+          'Ace':        { era: 25, whip: 15, kper9: 30, wins: 10, qs: 15, bb9: 5  },
+          'Control':    { era: 20, whip: 25, kper9: 10, wins: 10, qs: 10, bb9: 25 },
+          'Durability': { era: 15, whip: 10, kper9: 10, wins: 20, qs: 35, bb9: 10 },
+        },
+      },
     },
-    players: [
-      { id: 'ohtani',  name: 'Shohei Ohtani',          team: 'LA Dodgers',        hr: 54, rbi: 130, avg: 0.310, obp: 0.390, so: 98,  fact: 'He is the only player in baseball history to be an elite starter AND a top home run hitter.' },
-      { id: 'judge',   name: 'Aaron Judge',             team: 'New York Yankees',  hr: 58, rbi: 144, avg: 0.322, obp: 0.458, so: 170, fact: 'He broke Roger Maris\'s American League home run record in 2022.' },
-      { id: 'witt',    name: 'Bobby Witt Jr.',          team: 'Kansas City Royals',hr: 32, rbi: 97,  avg: 0.332, obp: 0.385, so: 111, fact: 'He was a star shortstop, third baseman, and pitcher in high school.' },
-      { id: 'soto',    name: 'Juan Soto',               team: 'New York Mets',     hr: 41, rbi: 109, avg: 0.288, obp: 0.419, so: 117, fact: 'He made his MLB debut at age 19 and hit .292 as a teenager.' },
-      { id: 'alvarez', name: 'Yordan Alvarez',          team: 'Houston Astros',    hr: 35, rbi: 104, avg: 0.308, obp: 0.393, so: 113, fact: 'He was born in Cuba and moved to the U.S. to play professional baseball at age 16.' },
-      { id: 'ramirez', name: 'Jose Ramirez',            team: 'Cleveland Guardians',hr: 39, rbi: 118, avg: 0.281, obp: 0.347, so: 79,  fact: 'He strikes out less than almost any other power hitter in baseball.' },
-      { id: 'freeman', name: 'Freddie Freeman',         team: 'LA Dodgers',        hr: 22, rbi: 89,  avg: 0.282, obp: 0.378, so: 75,  fact: 'He was the 2020 NL MVP and hit a walk-off grand slam in the 2024 World Series.' },
-      { id: 'tatis',   name: 'Fernando Tatis Jr.',      team: 'San Diego Padres',  hr: 31, rbi: 105, avg: 0.279, obp: 0.354, so: 159, fact: 'He signed a 14-year, $340 million contract — the longest deal in baseball history.' },
-      { id: 'henderson',name:'Gunnar Henderson',        team: 'Baltimore Orioles', hr: 37, rbi: 99,  avg: 0.281, obp: 0.357, so: 135, fact: 'He finished second in the 2024 AL MVP voting in just his second full season.' },
-      { id: 'vlad',    name: 'Vladimir Guerrero Jr.',   team: 'Toronto Blue Jays', hr: 30, rbi: 103, avg: 0.273, obp: 0.340, so: 88,  fact: 'His father, Vladimir Guerrero Sr., is a Hall of Famer.' },
-    ],
+    // Top-level data = hitter (backward compatibility)
+    get stats101()   { return this.positionGroups.hitter.stats101; },
+    get stats201()   { return this.positionGroups.hitter.stats201; },
+    get statMeta()   { return this.positionGroups.hitter.statMeta; },
+    get players()    { return this.positionGroups.hitter.players; },
+    get presets101() { return this.positionGroups.hitter.presets101; },
+    get presets201() { return this.positionGroups.hitter.presets201; },
   },
 };
 
-// ─── Formula Engine ────────────────────────────────────────────────────────────
-/**
- * Compute a custom composite stat for all players in a sport.
- *
- * @param {string} sportId - 'nba' | 'nfl' | 'mlb'
- * @param {Object} weights - e.g. { ppg: 40, reb: 35, ast: 25 }
- *   Values are relative importance (stars for 101, percentages for 201).
- *   Will be auto-normalized to sum to 100 internally.
- * @returns {Array} players sorted descending by customScore (0–100)
- */
-function computeCustomStat(sportId, weights) {
-  const sport = SPORTS[sportId];
-  const players = sport.players;
-  const meta = sport.statMeta;
-
-  // Filter to stats that have a non-zero weight
-  const activeStats = Object.keys(weights).filter(k => weights[k] > 0 && meta[k]);
-  if (activeStats.length === 0) {
-    return players.map(p => ({ ...p, customScore: 0 }));
-  }
-
-  // Normalize weights to sum to 100
-  const totalWeight = activeStats.reduce((s, k) => s + weights[k], 0);
-  const normWeights = {};
-  activeStats.forEach(k => { normWeights[k] = weights[k] / totalWeight; });
-
-  // For each active stat, find min and max across all players
-  const statRanges = {};
-  activeStats.forEach(stat => {
-    const vals = players.map(p => p[stat]);
-    statRanges[stat] = { min: Math.min(...vals), max: Math.max(...vals) };
-  });
-
-  // Compute composite score per player
-  const scored = players.map(player => {
-    let rawScore = 0;
-    activeStats.forEach(stat => {
-      const { min, max } = statRanges[stat];
-      const range = max - min;
-      if (range === 0) return; // all equal, contributes nothing
-      const direction = meta[stat].direction;
-      let norm;
-      if (direction === +1) {
-        norm = (player[stat] - min) / range; // 0 = worst, 1 = best
-      } else {
-        norm = (max - player[stat]) / range; // lower value = higher norm
-      }
-      rawScore += norm * normWeights[stat];
-    });
-    return { ...player, customScore: Math.round(rawScore * 100) };
-  });
-
-  // Sort descending
-  scored.sort((a, b) => b.customScore - a.customScore);
-
-  return scored;
-}
-
-/**
- * Generate a human-readable formula description.
- * @param {string} sportId
- * @param {Object} weights  e.g. { ppg: 3, reb: 2, ast: 1 } (star values)
- * @param {'stars'|'percent'} mode
- */
-function describeFormula(sportId, weights, mode = 'stars') {
-  const meta = SPORTS[sportId].statMeta;
-  const active = Object.entries(weights)
-    .filter(([k, v]) => v > 0 && meta[k])
-    .sort(([, a], [, b]) => b - a);
-
-  if (active.length === 0) return 'No stats selected yet.';
-
-  if (mode === 'stars') {
-    const parts = active.map(([k, v]) => {
-      const stars = v === 3 ? 'very important' : v === 2 ? 'important' : 'a little important';
-      return `${meta[k].label} is ${stars}`;
-    });
-    return parts.join(', ') + '.';
-  } else {
-    const total = active.reduce((s, [, v]) => s + v, 0);
-    if (total === 0) return 'No stats selected yet.';
-    const parts = active.map(([k, v]) => {
-      const pct = Math.round((v / total) * 100);
-      return `${meta[k].short} (${pct}%)`;
-    });
-    return 'Score = ' + parts.join(' + ');
-  }
-}
-
-// Export for both tracks
+// Export for Node/testing environments
 if (typeof module !== 'undefined') {
-  module.exports = { SPORTS, computeCustomStat, describeFormula };
+  module.exports = { SPORTS };
 }

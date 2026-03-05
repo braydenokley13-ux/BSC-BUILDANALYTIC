@@ -115,6 +115,18 @@
     }
     .step-arrow { opacity: .4; }
 
+    /* Teacher link */
+    .teacher-link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .8rem; font-weight: 700;
+      color: rgba(255,255,255,.5);
+      text-decoration: none; margin-top: 1.25rem;
+      padding: .3rem .75rem; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.15);
+      transition: color .2s, border-color .2s;
+    }
+    .teacher-link:hover { color: rgba(255,255,255,.9); border-color: rgba(255,255,255,.4); }
+
     /* Footer */
     footer {
       position: relative; z-index: 1;
@@ -150,6 +162,7 @@
         <div class="track-grade">Grades 5–6</div>
         <h2>Stat Inventor</h2>
         <p>Explore player data, build your own scoring formula using stars, and crown your champion.</p>
+        <p style="font-size:.76rem;color:rgba(255,255,255,.45);margin-top:.25rem">NBA · NFL QB/WR · MLB Hitter/Pitcher</p>
         <div class="track-cta">Start Here →</div>
       </a>
 
@@ -157,7 +170,8 @@
         <div class="track-icon">🧪</div>
         <div class="track-grade">Grades 7–8</div>
         <h2>Analytics Lab</h2>
-        <p>Dig into the full dataset, assign precise weights, build advanced charts, and write a scouting report.</p>
+        <p>Full dataset · percentile scores · scatter &amp; stacked charts · What-If simulator · share &amp; export.</p>
+        <p style="font-size:.76rem;color:rgba(255,255,255,.45);margin-top:.25rem">24 NBA · 13 QB · 9 WR · 16 Hitters · 10 Pitchers</p>
         <div class="track-cta">Launch Lab →</div>
       </a>
     </div>
@@ -171,9 +185,11 @@
       <span class="step-arrow">→</span>
       <span class="step-dot">✍️ Write &amp; Share</span>
     </div>
+
+    <a href="teacher/index.html" class="teacher-link">🎓 Teacher Collector View</a>
   </div>
 
-  <footer>NBA · NFL · MLB &nbsp;|&nbsp; 2024–25 Season Data &nbsp;|&nbsp; BSC Sports Analytics</footer>
+  <footer>NBA · NFL QB/WR · MLB Hitter/Pitcher &nbsp;|&nbsp; 2024–25 Season Data &nbsp;|&nbsp; BSC Sports Analytics v2</footer>
 
 </body>
 </html>
